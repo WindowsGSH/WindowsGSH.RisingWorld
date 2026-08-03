@@ -1,0 +1,65 @@
+{
+  "id": "rising-world",
+  "name": "Rising World Dedicated Server",
+  "version": "1.1.0",
+  "author": "Shenniko",
+  "description": "WindowsGSH module for installing, configuring, running, importing, and backing up the current Rising World dedicated server.",
+  "url": "https://github.com/WindowsGSH/WindowsGSH.RisingWorld",
+  "homepage": "https://forum.rising-world.net/thread/11490-dedicated-server-setup-new-version/",
+  "repository": "https://github.com/WindowsGSH/WindowsGSH.RisingWorld",
+  "sourceUrl": "https://github.com/WindowsGSH/WindowsGSH.RisingWorld",
+  "color": "#1E8449",
+  "moduleApiVersion": "1.0",
+  "minimumWindowsGshVersion": "0.1.0",
+  "type": "csharp",
+  "entry": "WindowsGSH.Modules.RisingWorld.RisingWorldModule",
+  "steam": {
+    "appId": "339010",
+    "anonymous": true,
+    "validate": true
+  },
+  "entryPoints": {
+    "start": "RisingWorldServer.exe",
+    "processName": "RisingWorldServer"
+  },
+  "runtime": {
+    "allowsEmbeddedConsole": true,
+    "portIncrements": 2,
+    "queryProtocol": "process",
+    "defaultArguments": "{server.additionalArguments}",
+    "stop": {
+      "strategy": "closeWindow",
+      "waitMilliseconds": 15000,
+      "killAfterTimeout": true
+    }
+  },
+  "capabilities": {
+    "directConnection": true
+  },
+  "configFields": [
+    { "key": "server.name", "label": "Server Name", "type": "Text", "defaultValue": "Rising World Dedicated Server", "required": true, "group": "Server" },
+    { "key": "server.password", "label": "Server Password", "type": "Password", "defaultValue": "", "group": "Security" },
+    { "key": "server.admins", "label": "Administrator UIDs", "type": "Text", "defaultValue": "", "group": "Security", "description": "Optional semicolon-separated platform UIDs." },
+    { "key": "server.world", "label": "World Name", "type": "Text", "defaultValue": "New World", "required": true, "group": "World" },
+    { "key": "server.gameMode", "label": "Game Mode", "type": "Select", "defaultValue": "0", "required": true, "group": "World", "options": ["0", "1"], "description": "0 = Survival; 1 = Creative. Used when a world is created." },
+    { "key": "server.maxPlayers", "label": "Maximum Players", "type": "Number", "defaultValue": 16, "minimum": 1, "maximum": 1000, "group": "Server" },
+    { "key": "network.ip", "label": "Bind IP", "type": "Text", "defaultValue": "", "group": "Network", "description": "Leave blank to bind all addresses, especially when hosting behind a router." },
+    { "key": "network.port", "label": "Game Port", "type": "Port", "defaultValue": 4255, "required": true, "minimum": 2, "maximum": 65535, "group": "Network", "description": "The game uses this port over TCP and UDP. The HTTP query uses the preceding TCP port." },
+    { "key": "rcon.enabled", "label": "Enable Vendor RCON", "type": "Boolean", "defaultValue": false, "group": "External Administration", "description": "Enables Rising World's own RCON service. WindowsGSH does not currently provide a compatible in-app RCON client." },
+    { "key": "rcon.port", "label": "RCON Port", "type": "Port", "defaultValue": 4253, "minimum": 1, "maximum": 65535, "group": "External Administration", "visibleWhen": { "key": "rcon.enabled", "isTruthy": true } },
+    { "key": "rcon.password", "label": "RCON Password", "type": "Password", "defaultValue": "", "group": "External Administration", "visibleWhen": { "key": "rcon.enabled", "isTruthy": true }, "description": "Rising World requires at least six characters when RCON is enabled." },
+    { "key": "server.additionalArguments", "label": "Additional Arguments", "type": "CommandLine", "defaultValue": "", "group": "Launch" }
+  ],
+  "ports": [
+    { "id": "game", "name": "Game Port", "protocol": "both", "configField": "network.port", "required": true },
+    { "id": "query", "name": "HTTP Query Port", "protocol": "tcp", "offsetFrom": "game", "offset": -1, "required": true },
+    { "id": "rcon", "name": "Optional Vendor RCON Port", "protocol": "tcp", "configField": "rcon.port", "required": false, "openExternally": false }
+  ],
+  "backupTargets": [
+    { "key": "worlds", "label": "Worlds", "path": "Worlds", "type": "directory", "required": true },
+    { "key": "config", "label": "Server Properties", "path": "server.properties", "type": "file" },
+    { "key": "permissions", "label": "Permissions", "path": "Permissions", "type": "directory" },
+    { "key": "plugins", "label": "Plugins", "path": "Plugins", "type": "directory" }
+  ],
+  "addons": []
+}
